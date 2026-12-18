@@ -67,12 +67,17 @@ exr_mptr::get_frame(synfig::Surface &out_surface, const synfig::RendDesc &/*rend
 
     int w = in.dataWindow().max.x - in.dataWindow().min.x + 1;
     int h = in.dataWindow().max.y - in.dataWindow().min.y + 1;
-    //int dx = in.dataWindow().min.x;
-    //int dy = in.dataWindow().min.y;
+    // OpenEXR addresses pixels using the file's absolute data-window
+    // coordinates.  The surface is allocated with its first element at the
+    // top-left of the window, so move the framebuffer base back by the
+    // window origin.  Without this offset, a non-zero (or negative) origin
+    // makes readPixels write outside the allocated surface.
+    const int dx = in.dataWindow().min.x;
+    const int dy = in.dataWindow().min.y;
 
 	synfig::surface<Imf::Rgba> in_surface;
 	in_surface.set_wh(w,h);
-	in.setFrameBuffer (reinterpret_cast<Imf::Rgba *>(in_surface[0]), 1, w);
+	in.setFrameBuffer (reinterpret_cast<Imf::Rgba *>(in_surface[0]) - dx - dy * w, 1, w);
 
 	in.readPixels (in.dataWindow().min.y, in.dataWindow().max.y);
 
