@@ -36,5 +36,18 @@ int main(int argc, char** argv)
 	ASSERT_EQUAL(2, surface.get_h());
 
 	std::remove(filename.c_str());
+
+	const std::string positive_filename = "synfig-magickpp-positive-delay.gif";
+	std::list<Magick::Image> positive_frames;
+	positive_frames.emplace_back(Magick::Geometry(2, 2), Magick::Color("red"));
+	positive_frames.emplace_back(Magick::Geometry(2, 2), Magick::Color("blue"));
+	for (auto& frame : positive_frames)
+		frame.animationDelay(10);
+	Magick::writeImages(positive_frames.begin(), positive_frames.end(), positive_filename);
+
+	magickpp_mptr animated_importer(synfig::FileSystem::Identifier(
+		synfig::FileSystemNative::instance(), positive_filename));
+	ASSERT_TRUE(animated_importer.is_animated());
+	std::remove(positive_filename.c_str());
 	return tst_exit_status;
 }
