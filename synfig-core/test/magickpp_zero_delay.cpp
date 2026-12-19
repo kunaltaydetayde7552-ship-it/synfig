@@ -48,6 +48,18 @@ int main(int argc, char** argv)
 	magickpp_mptr animated_importer(synfig::FileSystem::Identifier(
 		synfig::FileSystemNative::instance(), positive_filename));
 	ASSERT_TRUE(animated_importer.is_animated());
+
+	// Keep the normal animation path covered as well as the zero-delay guard:
+	// the importer must select the second frame at its boundary and wrap to the
+	// first frame after one complete animation cycle.
+	synfig::RendDesc positive_renddesc;
+	synfig::Surface positive_surface;
+	ASSERT(animated_importer.get_frame(positive_surface, positive_renddesc, synfig::Time(0), nullptr));
+	ASSERT(positive_surface[0][0].get_r() > positive_surface[0][0].get_b());
+	ASSERT(animated_importer.get_frame(positive_surface, positive_renddesc, synfig::Time(0.1), nullptr));
+	ASSERT(positive_surface[0][0].get_b() > positive_surface[0][0].get_r());
+	ASSERT(animated_importer.get_frame(positive_surface, positive_renddesc, synfig::Time(0.2), nullptr));
+	ASSERT(positive_surface[0][0].get_r() > positive_surface[0][0].get_b());
 	std::remove(positive_filename.c_str());
 	return tst_exit_status;
 }
