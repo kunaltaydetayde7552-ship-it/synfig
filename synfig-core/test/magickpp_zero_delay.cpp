@@ -13,9 +13,9 @@
 
 #include "../src/modules/mod_magickpp/mptr_magickpp.h"
 
-int main()
+int main(int argc, char** argv)
 {
-	Magick::InitializeMagick(nullptr);
+	Magick::InitializeMagick(argc > 0 ? argv[0] : nullptr);
 
 	const std::string filename = "synfig-magickpp-zero-delay.gif";
 	std::list<Magick::Image> frames;
