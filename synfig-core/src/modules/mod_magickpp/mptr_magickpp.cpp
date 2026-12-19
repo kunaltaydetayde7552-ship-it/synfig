@@ -95,7 +95,10 @@ magickpp_mptr::~magickpp_mptr()
 bool
 magickpp_mptr::is_animated()
 {
-	return frame_time_list_.size() > 0;
+	// A multi-frame image with no accumulated delay has no animation cycle.
+	// Treat it as a still image so get_frame() does not try to wrap time by
+	// subtracting a zero-length cycle forever.
+	return frame_time_list_.size() > 0 && animation_length_ > synfig::Time(0);
 }
 
 bool
